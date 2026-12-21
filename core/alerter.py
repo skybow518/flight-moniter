@@ -1,18 +1,33 @@
-"""低价提醒 + 微信推送（带去抖，多日期汇总为一条消息）"""
+"""低价提醒 + 微信推送（直达优先；多日期汇总为一条消息）
+
+规则：
+  - 每天按价格取前 3 便宜航班（含直达与经停）；
+  - 若前 3 里含经停航班，再补 1 个最便宜的直达航班（直达备选）；
+  - 首次运行推送一次每日清单；
+  - 之后每轮按"日期+航班号"对比上次已推送价格：单趟航班降价或涨价达到阈值就推一条汇总；
+  - 中转航班不会被爬虫解析，这里也不处理。
+"""
 import logging
+from datetime import datetime
 from typing import List, Optional
 
 from .models import FlightPrice, Route
 
+_WEEKDAYS = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
+
+
+def _is_direct(p: FlightPrice) -> bool:
+    return bool(getattr(p, "is_direct", True))
+
 
 class Alerter:
     def __init__(self, logger: logging.Logger, notifier=None, storage=None,
-                 push_drop_min: float = 10, push_rise_min: float = 10):
+                 push_drop_min: float = 30, push_rise_min: float = 50):
         """
         notifier:        推送器（None 表示不推送）
-        storage:         用于读写 alert_state（去抖）
-        push_drop_min:   触发"再次推送"的最小降幅(¥)
-        push_rise_min:   触发"再次推送"的最小涨幅(¥)
+        storage:         用于读写 alert_state（记录上次已推送的航班价格）
+        push_drop_min:   单趟航班较上次降价 ≥ 此值 才推送
+        push_rise_min:   单趟航班较上次涨价 ≥ 此值 才推送
         """
         self.logger = logger
         self.notifier = notifier
@@ -23,90 +38,86 @@ class Alerter:
     def check_and_alert(self, route: Route, prices: List[FlightPrice]):
         if not prices:
             return
-        # 控制台/日志：三平台对比 + 多日期对比
-        self._compare_platforms(route, prices)
-        self._compare_dates(route, prices)
-
-        # 低价阈值提醒
-        if route.alert_threshold and route.alert_threshold > 0:
-            self._handle_threshold(route, prices)
-
-    # ---------- 控制台对比 ----------
-    def _compare_platforms(self, route: Route, prices: List[FlightPrice]):
-        by_date = {}
+        by_date: dict = {}
         for p in prices:
             by_date.setdefault(p.depart_date, []).append(p)
-        for date, lst in sorted(by_date.items()):
-            lst = sorted(lst, key=lambda x: x.price)
-            best = lst[0]
-            line = " | ".join(f"{p.platform}: ¥{p.price:.0f}" for p in lst)
-            self.logger.info(
-                "[对比] %s->%s %s 最低=%s ¥%.0f  (%s)",
-                route.from_name, route.to_name, date,
-                best.platform, best.price, line,
-            )
 
-    def _compare_dates(self, route: Route, prices: List[FlightPrice]):
-        if len(route.dates) <= 1:
-            return
-        best_by_date = {}
-        for p in prices:
-            cur = best_by_date.get(p.depart_date)
-            if cur is None or p.price < cur.price:
-                best_by_date[p.depart_date] = p
-        ordered = sorted(best_by_date.items(), key=lambda kv: kv[1].price)
-        if not ordered:
-            return
-        cheapest_date, cheapest_p = ordered[0]
-        self.logger.info(
-            "[多日期] %s->%s 最便宜日期=%s ¥%.0f (%s)",
-            route.from_name, route.to_name, cheapest_date,
-            cheapest_p.price, cheapest_p.platform,
-        )
+        days = []  # [(date, shortlist)]
+        for date in sorted(by_date):
+            shortlist = self._daily_shortlist(by_date[date])
+            days.append((date, shortlist))
+            self._log_daily(route, date, shortlist)
 
-    # ---------- 阈值提醒 + 推送 ----------
-    def _handle_threshold(self, route: Route, prices: List[FlightPrice]):
-        # 按日期取最低
-        best_by_date = {}
-        for p in prices:
-            cur = best_by_date.get(p.depart_date)
-            if cur is None or p.price < cur.price:
-                best_by_date[p.depart_date] = p
+        self._handle_changes(route, days)
 
-        hits: list = []      # 所有低于阈值的日期 (date, bp, last, triggered)
-        pending: list = []   # 本轮需要提醒的日期 (route_key, date, bp, last)
-        for date, bp in sorted(best_by_date.items()):
-            route_key = f"{route.from_code}-{route.to_code}-{date}"
+    # ---------- 选航班：每天前3 + 直达兜底 ----------
+    @staticmethod
+    def _rank_key(p: FlightPrice):
+        # 价格优先；同价时直达排前面
+        return (p.price,
+                0 if _is_direct(p) else 1,
+                p.depart_time or "99:99",
+                p.flight_no or "")
 
-            if bp.price > route.alert_threshold:
-                # 涨出阈值：清除去抖状态，下次跌破按"首次"重新推
-                if self.storage:
-                    self.storage.clear_alert_state(route_key)
-                continue
+    @classmethod
+    def _daily_shortlist(cls, prices: List[FlightPrice]) -> List[FlightPrice]:
+        """每天按价格取前 3；若前 3 含经停航班，再补 1 个最便宜的直达航班。"""
+        ranked = sorted(prices, key=cls._rank_key)
+        top = ranked[:3]
+        if any(not _is_direct(p) for p in top):
+            in_top = {id(p) for p in top}
+            extra = next((p for p in ranked
+                          if _is_direct(p) and id(p) not in in_top), None)
+            if extra is not None:
+                top = top + [extra]
+        return top
 
-            last = self.storage.get_alert_state(route_key) if self.storage else None
-            should_push, reason = self._should_push(bp.price, last)
+    def _log_daily(self, route: Route, date: str, shortlist: List[FlightPrice]):
+        parts = []
+        for i, p in enumerate(shortlist, 1):
+            tag = "直达" if _is_direct(p) else (p.stop_info or "经停")
+            parts.append(f"{i}.{p.flight_no} {p.airline} ¥{p.price:.0f} "
+                         f"{p.depart_time}→{p.arrive_time} {tag}")
+        self.logger.info("[每日] %s→%s %s: %s",
+                         route.from_name, route.to_name, date, " | ".join(parts))
 
-            # 控制台始终打印当前命中低价的状态
-            self.logger.warning(
-                "[低价] %s->%s %s ¥%.0f (阈值¥%.0f, 上次推送¥%s) -> %s",
-                route.from_name, route.to_name, date,
-                bp.price, route.alert_threshold,
-                f"{last:.0f}" if last else "-",
-                "推送" if should_push else f"跳过({reason})",
-            )
+    # ---------- 变动监测 + 推送 ----------
+    @staticmethod
+    def _state_key(route: Route, date: str, p: FlightPrice) -> str:
+        return (f"{route.from_code}-{route.to_code}-{date}-"
+                f"{p.flight_no or p.airline or 'NA'}")
 
-            hits.append((date, bp, last, should_push))
-            if should_push:
-                pending.append((route_key, date, bp, last))
+    def _handle_changes(self, route: Route, days: list):
+        table = []    # [(date, [(p, last, changed), ...])]
+        pending = []  # [(state_key, price)]
+        for date, shortlist in days:
+            rows = []
+            for p in shortlist:
+                key = self._state_key(route, date, p)
+                last = self.storage.get_alert_state(key) if self.storage else None
+                should_push, reason = self._should_push(p.price, last)
+                rows.append((p, last, should_push))
+                if should_push:
+                    pending.append((key, p.price))
+                    self.logger.warning(
+                        "[变动] %s→%s %s %s %s ¥%.0f (上次¥%s) -> 推送(%s)",
+                        route.from_name, route.to_name, date,
+                        p.airline, p.flight_no, p.price,
+                        f"{last:.0f}" if last is not None else "-", reason)
+                else:
+                    self.logger.info(
+                        "[监测] %s→%s %s %s %s ¥%.0f (上次¥%.0f) -> 跳过(%s)",
+                        route.from_name, route.to_name, date,
+                        p.airline, p.flight_no, p.price, last, reason)
+            table.append((date, rows))
 
-        # 本轮所有需要提醒的日期汇总成一条消息推送
         if not pending or not self.notifier:
             return
-        ok = self._push_batch(route, hits, pending)
+        first_round = all(last is None for _, rows in table for _, last, _ in rows)
+        ok = self._push_summary(route, table, first_round)
         if ok and self.storage:
-            for route_key, date, bp, last in pending:
-                self.storage.set_alert_state(route_key, bp.price)
+            for key, price in pending:
+                self.storage.set_alert_state(key, price)
 
     def _should_push(self, cur: float, last: Optional[float]):
         if last is None:
@@ -118,45 +129,80 @@ class Alerter:
             return True, f"涨¥{diff:.0f}"
         return False, f"波动¥{diff:+.0f}(<阈值)"
 
-    def _push_batch(self, route: Route, hits: list, pending: list) -> bool:
-        """把本轮需要提醒的日期汇总成一条消息推送。
+    # ---------- 消息构造 ----------
+    @staticmethod
+    def _weekday(date: str) -> str:
+        try:
+            return _WEEKDAYS[datetime.strptime(date, "%Y-%m-%d").weekday()]
+        except Exception:
+            return ""
 
-        hits:    所有低于阈值的日期 (date, bp, last, triggered)
-        pending: 本轮触发推送的日期 (route_key, date, bp, last)
-        """
-        triggered = {date for _, date, _, _ in pending}
-        hits = sorted(hits, key=lambda x: x[0])
-        cheapest = min(hits, key=lambda x: x[1].price)
-        title = (f"✈️ {route.from_name}→{route.to_name} 低价 "
-                 f"最低¥{cheapest[1].price:.0f}（{len(hits)}天低于阈值）")
+    def _push_summary(self, route: Route, table: list, first_round: bool) -> bool:
+        all_rows = [(p, last, ch) for _, rows in table for p, last, ch in rows]
+        directs = [p for p, _, _ in all_rows if _is_direct(p)]
+        pool = directs if directs else [p for p, _, _ in all_rows]
+        cheapest = min(pool, key=lambda p: p.price)
 
-        desp = (
-            f"## 机票低价提醒\n\n"
-            f"- **航线**：{route.from_name}（{route.from_code}） → "
-            f"{route.to_name}（{route.to_code}）\n"
-            f"- **设定阈值**：¥{route.alert_threshold:.0f}\n"
-            f"- **低于阈值**：{len(hits)} 天\n\n"
-        )
-        for date, p, last, is_trigger in hits:
-            changed = date in triggered
-            star = " ⭐" if date == cheapest[0] else ""
-            line = f"- **{date}**{star}："
-            line += (f"**¥{p.price:.0f}**" if changed else f"¥{p.price:.0f}")
-            if changed and last is not None:
-                diff = p.price - last
-                if diff <= 0:
-                    line += f"（较上次降¥{-diff:.0f}）"
-                else:
-                    line += f"（较上次涨¥{diff:.0f}）"
-            if p.airline or p.flight_no:
-                line += f" · {p.airline} {p.flight_no}"
-            if p.depart_time or p.arrive_time:
-                line += f" {p.depart_time}→{p.arrive_time}"
-            desp += line + "\n"
+        changed = [(p, last) for p, last, ch in all_rows if ch]
+        down = sum(1 for p, last in changed if last is not None and p.price < last)
+        up = sum(1 for p, last in changed if last is not None and p.price > last)
+        new = sum(1 for p, last in changed if last is None)
 
-        view_url = self._build_view_url(route, cheapest[0], cheapest[1].platform)
-        desp += f"\n[👉 查看最便宜日期详情]({view_url})\n"
-        return self.notifier.send(title, desp)
+        if first_round:
+            title = (f"✈️ {route.from_name}→{route.to_name} 每日前3低价 "
+                     f"最低直达¥{cheapest.price:.0f}")
+        else:
+            bits = []
+            if down:
+                bits.append(f"{down}降")
+            if up:
+                bits.append(f"{up}涨")
+            if new:
+                bits.append(f"{new}新")
+            emoji = "📉" if down >= up else "📈"
+            title = (f"{emoji} {route.from_name}→{route.to_name} "
+                     f"{' '.join(bits)} 最低直达¥{cheapest.price:.0f}")
+
+        lines = [
+            "## 每日航班价格（直达优先）",
+            "",
+            f"**{route.from_name}（{route.from_code}）→ "
+            f"{route.to_name}（{route.to_code}）**",
+            "",
+        ]
+        for date, rows in table:
+            wd = self._weekday(date)
+            lines.append(f"### {date[5:]}{(' ' + wd) if wd else ''}")
+            has_stop_top3 = any(not _is_direct(p) for p, _, _ in rows[:3])
+            for i, (p, last, ch) in enumerate(rows, 1):
+                tag = "直达" if _is_direct(p) else (p.stop_info or "经停")
+                price_txt = (f"**¥{p.price:.0f}**"
+                             if (ch and not first_round) else f"¥{p.price:.0f}")
+                line = (f"{i}. {p.flight_no} {p.airline} {price_txt} "
+                        f"{p.depart_time}→{p.arrive_time} · {tag}")
+                if _is_direct(p) and p.price == cheapest.price:
+                    line += " ⭐"
+                if ch:
+                    if last is not None:
+                        diff = p.price - last
+                        if diff < 0:
+                            line += f"（较上次↓¥{-diff:.0f}）"
+                        elif diff > 0:
+                            line += f"（较上次↑¥{diff:.0f}）"
+                    elif not first_round:
+                        line += "（新上榜）"
+                if has_stop_top3 and i == 4:
+                    line += "（直达备选）"
+                lines.append(line)
+            lines.append("")
+
+        if route.alert_threshold and route.alert_threshold > 0:
+            lines.append(f"目标价：¥{route.alert_threshold:.0f} · ⭐ = 当前最低直达")
+        else:
+            lines.append("⭐ = 当前最低直达")
+        view_url = self._build_view_url(route, cheapest.depart_date, cheapest.platform)
+        lines.append(f"[👉 查看详情]({view_url})")
+        return self.notifier.send(title, "\n".join(lines))
 
     def _build_view_url(self, route: Route, date: str, platform: str) -> str:
         if platform == "ctrip":
