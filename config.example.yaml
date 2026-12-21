@@ -53,5 +53,5 @@ notifier:
   push_rise_min: 50            # 涨幅 ≥ 此值 才再推
   serverchan:
     enabled: true
-    send_key: "SCT505275TQQsg8s8IQ6DKzEZIzDz4ugXB"               # 在 https://sct.ftqq.com/ 注册后填入你的 SendKey
+    send_key: ""               # 在 https://sct.ftqq.com/ 注册后填入你的 SendKey
     channel: ""                # 可选推送通道，多个用 | 分隔
