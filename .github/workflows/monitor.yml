@@ -2,8 +2,8 @@ name: Flight Price Monitor
 
 on:
   schedule:
-    # 每天 01:00 / 07:00 / 13:00 / 19:00 UTC（北京时间 09/15/21/03 点）
-    - cron: '0 1,7,13,19 * * *'
+    # 每天 01:00 / 07:00 / 13:00 / 19:00 UTC（北京时间 09/13/18/22 点）
+    - cron: '0 1,5,10,14 * * *'
   workflow_dispatch:
     inputs:
       from_code:
@@ -41,7 +41,7 @@ on:
       threshold:
         description: '低价提醒阈值（元，0=不提醒）'
         required: false
-        default: '1500'
+        default: '2000'
 
 permissions:
   contents: write
@@ -91,8 +91,8 @@ jobs:
             --dates "${{ github.event.inputs.depart_dates || '2027-01-06,2027-01-07,2027-01-08,2027-01-09,2027-01-10' }}" \
             --return-dates "${{ github.event.inputs.return_dates }}" \
             --platforms "${{ github.event.inputs.platforms || 'tongcheng' }}" \
-            --airlines "${{ github.event.inputs.airlines || 'CZ,MU' }}" \
-            --threshold "${{ github.event.inputs.threshold || '1500' }}" \
+            --airlines "${{ github.event.inputs.airlines || 'CZ,MU,ZH,3U,CA' }}" \
+            --threshold "${{ github.event.inputs.threshold || '2000' }}" \
             --serverchan-key "${{ secrets.SERVERCHAN_KEY }}" \
             --output config.yaml
 
