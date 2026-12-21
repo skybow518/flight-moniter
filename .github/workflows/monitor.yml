@@ -31,7 +31,7 @@ on:
         required: false
         default: ''
       platforms:
-        description: '平台: fliggy,tuniu,qunar,tongcheng,ctrip'
+        description: '平台: ctrip'
         required: false
         default: 'fliggy,tuniu,qunar,tongcheng,ctrip'
       threshold:
