@@ -22,7 +22,7 @@
         "tongcheng"
       ],
       "threshold": 0,
-      "query_time": "2026-12-21 07:36:35"
+      "query_time": "2026-12-21 08:23:56"
     },
     "results": [
       {
@@ -30,60 +30,60 @@
         "from": "HRB",
         "to": "CAN",
         "date": "2027-01-06",
-        "price": 959.0,
-        "airline": "",
-        "flight_no": "",
-        "depart_time": "",
-        "arrive_time": "",
-        "fetched_at": "2026-12-21 07:35:00"
+        "price": 1300.0,
+        "airline": "深航",
+        "flight_no": "ZH9676",
+        "depart_time": "09:00",
+        "arrive_time": "15:35",
+        "fetched_at": "2026-12-21 08:22:29"
       },
       {
         "platform": "tongcheng",
         "from": "HRB",
         "to": "CAN",
         "date": "2027-01-07",
-        "price": 799.0,
-        "airline": "",
-        "flight_no": "",
-        "depart_time": "",
-        "arrive_time": "",
-        "fetched_at": "2026-12-21 07:35:20"
+        "price": 1300.0,
+        "airline": "深航",
+        "flight_no": "ZH9676",
+        "depart_time": "09:00",
+        "arrive_time": "15:35",
+        "fetched_at": "2026-12-21 08:22:53"
       },
       {
         "platform": "tongcheng",
         "from": "HRB",
         "to": "CAN",
         "date": "2027-01-08",
-        "price": 959.0,
-        "airline": "",
-        "flight_no": "",
-        "depart_time": "",
-        "arrive_time": "",
-        "fetched_at": "2026-12-21 07:35:47"
+        "price": 1500.0,
+        "airline": "深航",
+        "flight_no": "ZH9676",
+        "depart_time": "09:00",
+        "arrive_time": "15:35",
+        "fetched_at": "2026-12-21 08:23:14"
       },
       {
         "platform": "tongcheng",
         "from": "HRB",
         "to": "CAN",
         "date": "2027-01-09",
-        "price": 1039.0,
-        "airline": "",
-        "flight_no": "",
-        "depart_time": "",
-        "arrive_time": "",
-        "fetched_at": "2026-12-21 07:36:15"
+        "price": 1300.0,
+        "airline": "深航",
+        "flight_no": "ZH9676",
+        "depart_time": "09:00",
+        "arrive_time": "15:35",
+        "fetched_at": "2026-12-21 08:23:32"
       },
       {
         "platform": "tongcheng",
         "from": "HRB",
         "to": "CAN",
         "date": "2027-01-10",
-        "price": 1160.0,
-        "airline": "",
-        "flight_no": "",
-        "depart_time": "",
-        "arrive_time": "",
-        "fetched_at": "2026-12-21 07:36:35"
+        "price": 1500.0,
+        "airline": "深航",
+        "flight_no": "ZH9676",
+        "depart_time": "09:00",
+        "arrive_time": "15:35",
+        "fetched_at": "2026-12-21 08:23:56"
       }
     ],
     "summary": [
@@ -92,109 +92,109 @@
         "to": "CAN",
         "date": "2027-01-06",
         "per_platform": {
-          "tongcheng": 959.0
+          "tongcheng": 1300.0
         },
-        "min_price": 959.0,
+        "min_price": 1300.0,
         "best_platform": "tongcheng",
-        "best_flight": "",
-        "best_depart_time": "",
-        "best_arrive_time": ""
+        "best_flight": "深航ZH9676",
+        "best_depart_time": "09:00",
+        "best_arrive_time": "15:35"
       },
       {
         "from": "HRB",
         "to": "CAN",
         "date": "2027-01-07",
         "per_platform": {
-          "tongcheng": 799.0
+          "tongcheng": 1300.0
         },
-        "min_price": 799.0,
+        "min_price": 1300.0,
         "best_platform": "tongcheng",
-        "best_flight": "",
-        "best_depart_time": "",
-        "best_arrive_time": ""
+        "best_flight": "深航ZH9676",
+        "best_depart_time": "09:00",
+        "best_arrive_time": "15:35"
       },
       {
         "from": "HRB",
         "to": "CAN",
         "date": "2027-01-08",
         "per_platform": {
-          "tongcheng": 959.0
+          "tongcheng": 1500.0
         },
-        "min_price": 959.0,
+        "min_price": 1500.0,
         "best_platform": "tongcheng",
-        "best_flight": "",
-        "best_depart_time": "",
-        "best_arrive_time": ""
+        "best_flight": "深航ZH9676",
+        "best_depart_time": "09:00",
+        "best_arrive_time": "15:35"
       },
       {
         "from": "HRB",
         "to": "CAN",
         "date": "2027-01-09",
         "per_platform": {
-          "tongcheng": 1039.0
+          "tongcheng": 1300.0
         },
-        "min_price": 1039.0,
+        "min_price": 1300.0,
         "best_platform": "tongcheng",
-        "best_flight": "",
-        "best_depart_time": "",
-        "best_arrive_time": ""
+        "best_flight": "深航ZH9676",
+        "best_depart_time": "09:00",
+        "best_arrive_time": "15:35"
       },
       {
         "from": "HRB",
         "to": "CAN",
         "date": "2027-01-10",
         "per_platform": {
-          "tongcheng": 1160.0
+          "tongcheng": 1500.0
         },
-        "min_price": 1160.0,
+        "min_price": 1500.0,
         "best_platform": "tongcheng",
-        "best_flight": "",
-        "best_depart_time": "",
-        "best_arrive_time": ""
+        "best_flight": "深航ZH9676",
+        "best_depart_time": "09:00",
+        "best_arrive_time": "15:35"
       }
     ],
     "trend": {
       "2027-01-06": {
         "tongcheng": [
           {
-            "t": "2026-12-21 07:35:00",
-            "v": 959.0
+            "t": "2026-12-21 08:22:29",
+            "v": 1300.0
           }
         ]
       },
       "2027-01-07": {
         "tongcheng": [
           {
-            "t": "2026-12-21 07:35:20",
-            "v": 799.0
+            "t": "2026-12-21 08:22:53",
+            "v": 1300.0
           }
         ]
       },
       "2027-01-08": {
         "tongcheng": [
           {
-            "t": "2026-12-21 07:35:47",
-            "v": 959.0
+            "t": "2026-12-21 08:23:14",
+            "v": 1500.0
           }
         ]
       },
       "2027-01-09": {
         "tongcheng": [
           {
-            "t": "2026-12-21 07:36:15",
-            "v": 1039.0
+            "t": "2026-12-21 08:23:32",
+            "v": 1300.0
           }
         ]
       },
       "2027-01-10": {
         "tongcheng": [
           {
-            "t": "2026-12-21 07:36:35",
-            "v": 1160.0
+            "t": "2026-12-21 08:23:56",
+            "v": 1500.0
           }
         ]
       }
     },
-    "generated_at": "2026-12-21T07:36:53.984528Z"
+    "generated_at": "2026-12-21T08:24:04.720245Z"
   }
 }
