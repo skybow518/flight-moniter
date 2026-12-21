@@ -33,7 +33,7 @@ on:
       platforms:
         description: '平台: ctrip'
         required: false
-        default: 'fliggy,tuniu,qunar,tongcheng,ctrip'
+        default: 'ctrip'
       threshold:
         description: '低价提醒阈值（元，0=不提醒）'
         required: false
