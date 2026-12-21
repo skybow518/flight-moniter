@@ -4,31 +4,30 @@
 
 # 监控的航线列表（可配置多条）
 routes:
-  - from: SZX
-    from_name: 深圳
-    to: KMG
-    to_name: 昆明
+  - from: HRB
+    from_name: 哈尔滨
+    to: CAN
+    to_name: 广州
     dates:
-      - "2026-09-25"
-    alert_threshold: 500        # 低于此价触发提醒（元，0 表示不启用）
+      - "2027-01-06"
+      - "2027-01-07"
+      - "2027-01-08"
+      - "2027-01-09"
+      - "2027-01-10"
+    alert_threshold: 2000        # 低于此价触发提醒（元，0 表示不启用）
+platforms: [fliggy, tuniu, ctrip, qunar, tongcheng]
 
-  - from: KMG
-    from_name: 昆明
-    to: SZX
-    to_name: 深圳
-    dates:
-      - "2026-10-07"
-    alert_threshold: 1000
+
 
 # 监控的平台（可选: ctrip, fliggy, tongcheng, qunar, tuniu）
 # fliggy(飞猪) 与 tuniu(途牛) 为纯 httpx 逆向实现，无需浏览器
-platforms:
+#platforms:
   - qunar
 
 # 调度配置
 schedule:
-  interval_minutes: 90        # 基础间隔（分钟）
-  jitter_minutes: 30            # 随机扰动，实际间隔在 [interval-jitter, interval+jitter]
+  interval_minutes: 120        # 基础间隔（分钟）
+  jitter_minutes: 0            # 随机扰动，实际间隔在 [interval-jitter, interval+jitter]
   run_on_start: true            # 启动时是否立即执行一次
 
 # 爬虫配置
@@ -53,6 +52,6 @@ notifier:
   push_drop_min: 30            # 较上次推送价 降幅 ≥ 此值 才再推
   push_rise_min: 50            # 涨幅 ≥ 此值 才再推
   serverchan:
-    enabled: false
-    send_key: ""               # 在 https://sct.ftqq.com/ 注册后填入你的 SendKey
+    enabled: true
+    send_key: "SCT505275TQQsg8s8IQ6DKzEZIzDz4ugXB"               # 在 https://sct.ftqq.com/ 注册后填入你的 SendKey
     channel: ""                # 可选推送通道，多个用 | 分隔
