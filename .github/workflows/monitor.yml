@@ -2,7 +2,7 @@ name: Flight Price Monitor
 
 on:
   schedule:
-    # 每天 01:00 / 07:00 / 13:00 / 19:00 UTC（北京时间 09/13/18/22 点）
+    # 每天 01:00 / 05:00 / 10:00 / 14:00 UTC（北京时间 09/13/18/22 点）
     - cron: '0 1,5,10,14 * * *'
   workflow_dispatch:
     inputs:
@@ -38,10 +38,6 @@ on:
         description: '航司代码, 逗号分隔 (CZ=南航 MU=东航 CA=国航 HU=海航 MF=厦航 ZH=深航 3U=川航), 填 ALL=全部航司'
         required: false
         default: 'CZ,MU,ZH,3U,CA'
-      threshold:
-        description: '低价提醒阈值（元，0=不提醒）'
-        required: false
-        default: '2000'
 
 permissions:
   contents: write
@@ -72,9 +68,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: data/prices.db
-          key: prices-db-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          key: prices-db-v3-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            prices-db-v2-
+            prices-db-v3-
 
       - name: Install dependencies
         run: |
@@ -92,7 +88,6 @@ jobs:
             --return-dates "${{ github.event.inputs.return_dates }}" \
             --platforms "${{ github.event.inputs.platforms || 'tongcheng' }}" \
             --airlines "${{ github.event.inputs.airlines || 'CZ,MU,ZH,3U,CA' }}" \
-            --threshold "${{ github.event.inputs.threshold || '2000' }}" \
             --serverchan-key "${{ secrets.SERVERCHAN_KEY }}" \
             --output config.yaml
 
