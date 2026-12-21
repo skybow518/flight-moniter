@@ -3,13 +3,15 @@
 同程旅行（17u / ly.com）与智行同源，价格与携程/飞猪存在差异。
 H5 入口为 m.ly.com 机票预订页 book1，列表通过 XHR 异步加载。
 
-首跑请保持 debug=true，解析不到价格会把所有捕获的 XHR dump 到
-debug/tongcheng_xhr_<date>.txt，据此再精确化字段解析。
+航司过滤：配置 crawler.airlines = ["CZ", "MU"] 时，只在返回的航班列表里
+挑选这些航司的航班（CZ=南航 MU=东航 CA=国航 HU=海航 MF=厦航 ZH=深航
+3U=川航 SC=山航...），取其中最低价；留空或填 ALL 则不过滤、取全部航司最低价。
 """
 import os
+import re
 import json
 import urllib.parse
-from typing import List
+from typing import List, Optional
 
 from core.models import FlightPrice
 from .base import BaseCrawler
@@ -42,8 +44,19 @@ class TongchengCrawler(BaseCrawler):
         "CTU": "成都", "SIA": "西安", "CKG": "重庆", "NKG": "南京",
         "WUH": "武汉", "CSX": "长沙", "XMN": "厦门", "SYX": "三亚",
         "HAK": "海口", "LJG": "丽江", "DLU": "大理", "JHG": "西双版纳",
-        "DIG": "香格里拉", "TCZ": "腾冲","HRB": "哈尔滨"
+        "DIG": "香格里拉", "TCZ": "腾冲", "HRB": "哈尔滨"
     }
+
+    def __init__(self, config: dict, logger):
+        super().__init__(config, logger)
+        raw = config.get("airlines") or []
+        if isinstance(raw, str):
+            raw = raw.split(",")
+        self.airlines = [a.strip().upper() for a in raw if a and a.strip()]
+        if "ALL" in self.airlines:
+            self.airlines = []
+        self.logger.info("[tongcheng] 航司过滤: %s",
+                         ",".join(self.airlines) if self.airlines else "不过滤(全部航司)")
 
     def login_url(self) -> str:
         return "https://m.ly.com/member/login.html"
@@ -73,15 +86,22 @@ class TongchengCrawler(BaseCrawler):
                             pass
                         page.wait_for_timeout(1200)
 
-                    price = self._pick_lowest(captured, page)
+                    best = self._pick_best(captured)
                     self._dump_xhr(captured, f"tongcheng_xhr_{date}")
-                    if price is not None:
+                    if best is not None:
                         results.append(FlightPrice(
                             platform=self.name,
                             from_city=from_city, to_city=to_city,
-                            depart_date=date, price=price,
+                            depart_date=date, price=float(best["price"]),
+                            airline=best["airline"],
+                            flight_no=best["flight_no"],
+                            depart_time=best["depart_time"],
+                            arrive_time=best["arrive_time"],
                         ))
-                        self.logger.info("[tongcheng] %s 最低价 ¥%.0f", date, price)
+                        self.logger.info(
+                            "[tongcheng] %s 最低价 ¥%.0f (%s %s %s→%s)",
+                            date, best["price"], best["airline"],
+                            best["flight_no"], best["depart_time"], best["arrive_time"])
                     else:
                         self.logger.warning("[tongcheng] %s 未解析到价格", date)
                         self._debug_snapshot(page, f"nopx_{date}")
@@ -90,23 +110,37 @@ class TongchengCrawler(BaseCrawler):
                 self._sleep()
         return results
 
-    def _pick_lowest(self, captured: list, page) -> float | None:
-        prices: list = []
+    def _pick_best(self, captured: list) -> Optional[dict]:
+        offers: list = []
         for item in captured:
-            prices.extend(self._extract_prices(item.get("text", "")))
-        prices = [p for p in prices if 100 <= p <= 50000]
-        if prices:
-            return float(min(prices))
-        return None
+            offers.extend(self._extract_offers(item.get("text", "")))
+        if not offers:
+            return None
+
+        by_airline: dict = {}
+        for o in offers:
+            k = o["airline_code"] or o["airline"]
+            if k not in by_airline or o["price"] < by_airline[k]["price"]:
+                by_airline[k] = o
+        self.logger.info("[tongcheng] 各航司最低: %s", " | ".join(
+            f"{v['airline']}¥{v['price']:.0f}({v['flight_no']})"
+            for v in sorted(by_airline.values(), key=lambda x: x["price"])))
+
+        if self.airlines:
+            offers = [o for o in offers if (o["airline_code"] or "").upper() in self.airlines]
+            if not offers:
+                self.logger.warning("[tongcheng] 没有匹配航司 %s 的航班", ",".join(self.airlines))
+                return None
+        return min(offers, key=lambda o: o["price"])
 
     @staticmethod
-    def _extract_prices(text: str) -> list:
-        """解析同程 book1/flights 接口 JSON。
+    def _extract_offers(text: str) -> list:
+        """解析 book1/flights 接口 JSON 的 data.fl[] 航班列表。
 
-        权威最低价为 data.lp（当前查询日期最低价）。
-        同时遍历 data.fl[] 取每个航班的 atp（含税总价）做交叉校验，
-        但只采纳"有票"航班：lps[].brs[].al（余票数）> 0。
-        注意：data.pc[] 是价格日历，含其它日期价格，必须排除。
+        每个航班返回：价格（lps[].atp 中含税且有票的最低价）、航司代码(ac)、
+        航司简称(asn)、航班号(fn)、起降时间(dst/ast)。
+        只采纳有票政策：lps[].brs[].al（余票数）!= 0。
+        data.pc[] 是价格日历（含其它日期），必须排除。
         """
         if not text:
             return []
@@ -119,41 +153,44 @@ class TongchengCrawler(BaseCrawler):
         if not isinstance(data, dict):
             return []
 
-        prices: list = []
-
-        # 1) 权威字段：当前查询日期最低价
-        lp = data.get("lp")
-        try:
-            lpv = int(float(lp))
-            if 100 <= lpv <= 50000:
-                prices.append(lpv)
-        except Exception:
-            pass
-
-        # 2) 航班列表交叉校验：仅取有余票航班的最低价
+        offers: list = []
         fl = data.get("fl")
-        if isinstance(fl, list):
-            for flt in fl:
-                if not isinstance(flt, dict):
-                    continue
-                lps = flt.get("lps")
-                if not isinstance(lps, list):
-                    continue
-                for policy in lps:
-                    if not isinstance(policy, dict):
-                        continue
-                    atp = policy.get("atp")
-                    has_ticket = TongchengCrawler._has_ticket(policy.get("brs"))
-                    if not has_ticket:
-                        continue
-                    try:
-                        v = int(float(atp))
-                        if 100 <= v <= 50000:
-                            prices.append(v)
-                    except Exception:
-                        pass
+        if not isinstance(fl, list):
+            return []
+        for flt in fl:
+            if not isinstance(flt, dict):
+                continue
+            fn = flt.get("fn") or ""
+            code = (flt.get("ac") or "").upper()
+            if not code:
+                m = re.match(r"[A-Z0-9]{2}", fn.upper())
+                code = m.group(0) if m else ""
+            airline = flt.get("asn") or code
 
-        return prices
+            best = None
+            for policy in flt.get("lps") or []:
+                if not isinstance(policy, dict):
+                    continue
+                if not TongchengCrawler._has_ticket(policy.get("brs")):
+                    continue
+                try:
+                    v = int(float(policy.get("atp")))
+                except Exception:
+                    continue
+                if 100 <= v <= 50000 and (best is None or v < best):
+                    best = v
+            if best is None:
+                continue
+
+            offers.append({
+                "price": best,
+                "airline": airline,
+                "airline_code": code,
+                "flight_no": fn,
+                "depart_time": flt.get("dst") or str(flt.get("dt") or "")[11:16],
+                "arrive_time": flt.get("ast") or str(flt.get("at") or "")[11:16],
+            })
+        return offers
 
     @staticmethod
     def _has_ticket(brs) -> bool:
