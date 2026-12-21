@@ -92,7 +92,8 @@ jobs:
             --output config.yaml
 
       - name: Enable debug dumps
-        run: sed -i 's/debug: false/debug: true/' config.yaml
+        run: |
+          sed -i 's/debug: false/debug: true/' config.yaml
 
       - name: Run price monitor (one round)
         run: python main.py --once
