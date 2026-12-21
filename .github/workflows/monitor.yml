@@ -37,7 +37,7 @@ on:
       airlines:
         description: '航司代码, 逗号分隔 (CZ=南航 MU=东航 CA=国航 HU=海航 MF=厦航 ZH=深航 3U=川航), 填 ALL=全部航司'
         required: false
-        default: 'CZ,MU'
+        default: 'CZ,MU,ZH,3U,CA'
       threshold:
         description: '低价提醒阈值（元，0=不提醒）'
         required: false
