@@ -3,9 +3,12 @@
 同程旅行（17u / ly.com）与智行同源，价格与携程/飞猪存在差异。
 H5 入口为 m.ly.com 机票预订页 book1，列表通过 XHR 异步加载。
 
-航司过滤：配置 crawler.airlines = ["CZ", "MU"] 时，只在返回的航班列表里
-挑选这些航司的航班（CZ=南航 MU=东航 CA=国航 HU=海航 MF=厦航 ZH=深航
-3U=川航 SC=山航...），取其中最低价；留空或填 ALL 则不过滤、取全部航司最低价。
+本模块返回指定航司的**全部航班**（含直达与经停），并提供：
+  - 航司过滤：crawler.airlines = ["CZ", "MU", ...]，留空或填 ALL 则不过滤
+  - 直达/经停识别：接口 data.fl[] 中带 $dirStop 字段的是经停航班
+    （$dirStop = {"key": "经停", "value": "烟台", "time": "1时"}）
+  - 中转航班不在 data.fl[] 内（走另一个 connection 接口），本爬虫不会解析
+  - 同一物理航班的多家航司共享代码（起降时间相同）只保留最便宜的一条
 """
 import os
 import re
@@ -86,22 +89,33 @@ class TongchengCrawler(BaseCrawler):
                             pass
                         page.wait_for_timeout(1200)
 
-                    best = self._pick_best(captured)
+                    offers = self._offers_from_captured(captured)
                     self._dump_xhr(captured, f"tongcheng_xhr_{date}")
-                    if best is not None:
-                        results.append(FlightPrice(
-                            platform=self.name,
-                            from_city=from_city, to_city=to_city,
-                            depart_date=date, price=float(best["price"]),
-                            airline=best["airline"],
-                            flight_no=best["flight_no"],
-                            depart_time=best["depart_time"],
-                            arrive_time=best["arrive_time"],
-                        ))
+                    if offers:
+                        for o in offers:
+                            results.append(FlightPrice(
+                                platform=self.name,
+                                from_city=from_city, to_city=to_city,
+                                depart_date=date, price=float(o["price"]),
+                                airline=o["airline"],
+                                flight_no=o["flight_no"],
+                                depart_time=o["depart_time"],
+                                arrive_time=o["arrive_time"],
+                                is_direct=o["is_direct"],
+                                stop_info=o["stop_info"],
+                                extra=json.dumps(
+                                    {"direct": o["is_direct"], "stop": o["stop_info"]},
+                                    ensure_ascii=False),
+                            ))
+                        n_direct = sum(1 for o in offers if o["is_direct"])
+                        direct_min = min((o for o in offers if o["is_direct"]),
+                                         key=lambda x: x["price"], default=None)
+                        d_txt = (f"最低直达 ¥{direct_min['price']:.0f} "
+                                 f"{direct_min['airline']} {direct_min['flight_no']}"
+                                 if direct_min else "无直达")
                         self.logger.info(
-                            "[tongcheng] %s 最低价 ¥%.0f (%s %s %s→%s)",
-                            date, best["price"], best["airline"],
-                            best["flight_no"], best["depart_time"], best["arrive_time"])
+                            "[tongcheng] %s 共 %d 班（直达 %d / 经停 %d），%s",
+                            date, len(offers), n_direct, len(offers) - n_direct, d_txt)
                     else:
                         self.logger.warning("[tongcheng] %s 未解析到价格", date)
                         self._debug_snapshot(page, f"nopx_{date}")
@@ -110,35 +124,37 @@ class TongchengCrawler(BaseCrawler):
                 self._sleep()
         return results
 
-    def _pick_best(self, captured: list) -> Optional[dict]:
+    def _offers_from_captured(self, captured: list) -> list:
         offers: list = []
         for item in captured:
             offers.extend(self._extract_offers(item.get("text", "")))
         if not offers:
-            return None
-
-        by_airline: dict = {}
-        for o in offers:
-            k = o["airline_code"] or o["airline"]
-            if k not in by_airline or o["price"] < by_airline[k]["price"]:
-                by_airline[k] = o
-        self.logger.info("[tongcheng] 各航司最低: %s", " | ".join(
-            f"{v['airline']}¥{v['price']:.0f}({v['flight_no']})"
-            for v in sorted(by_airline.values(), key=lambda x: x["price"])))
-
+            return []
         if self.airlines:
-            offers = [o for o in offers if (o["airline_code"] or "").upper() in self.airlines]
+            offers = [o for o in offers
+                      if (o["airline_code"] or "").upper() in self.airlines]
             if not offers:
-                self.logger.warning("[tongcheng] 没有匹配航司 %s 的航班", ",".join(self.airlines))
-                return None
-        return min(offers, key=lambda o: o["price"])
+                self.logger.warning("[tongcheng] 没有匹配航司 %s 的航班",
+                                    ",".join(self.airlines))
+                return []
+
+        # 同一物理航班的多家航司共享代码（起降时间/经停相同）只保留最便宜的一条
+        picked: dict = {}
+        for o in sorted(offers, key=lambda x: (x["price"],
+                                                0 if x["is_direct"] else 1,
+                                                x["flight_no"])):
+            key = (o["depart_time"], o["arrive_time"],
+                   o["is_direct"], o["stop_info"])
+            if key not in picked:
+                picked[key] = o
+        return list(picked.values())
 
     @staticmethod
     def _extract_offers(text: str) -> list:
         """解析 book1/flights 接口 JSON 的 data.fl[] 航班列表。
 
         每个航班返回：价格（lps[].atp 中含税且有票的最低价）、航司代码(ac)、
-        航司简称(asn)、航班号(fn)、起降时间(dst/ast)。
+        航司简称(asn)、航班号(fn)、起降时间(dst/ast)、是否直达、经停信息。
         只采纳有票政策：lps[].brs[].al（余票数）!= 0。
         data.pc[] 是价格日历（含其它日期），必须排除。
         """
@@ -167,6 +183,20 @@ class TongchengCrawler(BaseCrawler):
                 code = m.group(0) if m else ""
             airline = flt.get("asn") or code
 
+            # 经停标记：$dirStop = {"key": "经停", "value": "烟台", "time": "1时"}
+            stop = flt.get("$dirStop")
+            is_direct = True
+            stop_info = ""
+            if isinstance(stop, dict):
+                if stop.get("value") or stop.get("key"):
+                    is_direct = False
+                    stop_info = "经停" + str(stop.get("value") or "")
+                    if stop.get("time"):
+                        stop_info += str(stop.get("time"))
+            elif stop:
+                is_direct = False
+                stop_info = "经停"
+
             best = None
             for policy in flt.get("lps") or []:
                 if not isinstance(policy, dict):
@@ -189,6 +219,8 @@ class TongchengCrawler(BaseCrawler):
                 "flight_no": fn,
                 "depart_time": flt.get("dst") or str(flt.get("dt") or "")[11:16],
                 "arrive_time": flt.get("ast") or str(flt.get("at") or "")[11:16],
+                "is_direct": is_direct,
+                "stop_info": stop_info,
             })
         return offers
 
