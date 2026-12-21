@@ -134,6 +134,11 @@ class Alerter:
             f"- **日期**：{date}\n"
             f"- **当前最低价**：**¥{p.price:.0f}**\n"
             f"- **设定阈值**：¥{route.alert_threshold:.0f}\n"
+        )
+        if p.airline or p.flight_no:
+            desp += (f"- **航班**：{p.airline} {p.flight_no}"
+                     f"（{p.depart_time}→{p.arrive_time}）\n")
+        desp += (
             f"- **来源**：{p.platform}\n"
             f"- **抓取时间**：{p.fetched_at}\n"
         )
