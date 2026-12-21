@@ -46,7 +46,7 @@ class QunarCrawler(BaseCrawler):
         "CTU": "成都", "SIA": "西安", "CKG": "重庆", "NKG": "南京",
         "WUH": "武汉", "CSX": "长沙", "XMN": "厦门", "SYX": "三亚",
         "HAK": "海口", "LJG": "丽江", "DLU": "大理", "JHG": "西双版纳",
-        "DIG": "香格里拉", "TCZ": "腾冲",
+        "DIG": "香格里拉", "TCZ": "腾冲","HRB": "哈尔滨"
     }
 
     # 反自动化指纹脚本：让设备指纹与 iPhone UA 自洽，骗过 chloroFp 服务端校验
