@@ -12,6 +12,7 @@ def main():
     ap.add_argument("--dates", required=True)
     ap.add_argument("--return-dates", default="")
     ap.add_argument("--platforms", default="fliggy,tuniu,qunar,tongcheng")
+    ap.add_argument("--airlines", default="")
     ap.add_argument("--threshold", type=int, default=0)
     ap.add_argument("--serverchan-key", default="")
     ap.add_argument("--output", default="config.yaml")
@@ -20,6 +21,7 @@ def main():
     depart = [d.strip() for d in args.dates.split(",") if d.strip()]
     returns = [d.strip() for d in args.return_dates.split(",") if d.strip()]
     platforms = [p.strip() for p in args.platforms.split(",") if p.strip()]
+    airlines = [a.strip().upper() for a in args.airlines.split(",") if a.strip()]
 
     lines = ["routes:"]
     lines += [
@@ -60,6 +62,7 @@ def main():
         "  delay_max: 15",
         '  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"',
         '  mobile_user_agent: ""',
+        "  airlines: [" + ", ".join(f'"{a}"' for a in airlines) + "]",
         "  debug: false",
         "  debug_dir: debug",
         "  user_data_dir: user_data",
