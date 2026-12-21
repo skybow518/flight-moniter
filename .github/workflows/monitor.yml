@@ -7,42 +7,46 @@ on:
   workflow_dispatch:
     inputs:
       from_code:
-        description: '出发地三字码 (如 LZO)'
+        description: '出发地三字码 (如 HRB)'
         required: true
-        default: 'LZO'
+        default: 'HRB'
       from_name:
-        description: '出发地名称 (如 泸州)'
+        description: '出发地名称 (如 哈尔滨)'
         required: true
-        default: '泸州'
+        default: '哈尔滨'
       to_code:
-        description: '目的地三字码 (如 BJS)'
+        description: '目的地三字码 (如 CAN)'
         required: true
-        default: 'BJS'
+        default: 'CAN'
       to_name:
-        description: '目的地名称 (如 北京)'
+        description: '目的地名称 (如 广州)'
         required: true
-        default: '北京'
+        default: '广州'
       depart_dates:
-        description: '去程日期, 逗号分隔 (如 2026-09-30,2026-10-01)'
+        description: '去程日期, 逗号分隔 (如 2027-01-06,2027-01-07)'
         required: true
-        default: '2026-09-30,2026-10-01,2026-10-02'
+        default: '2027-01-06,2027-01-07,2027-01-08,2027-01-09,2027-01-10'
       return_dates:
-        description: '回程日期, 逗号分隔 (可选)'
+        description: '回程日期, 逗号分隔 (可选, 留空不监控回程)'
         required: false
-        default: '2026-10-06'
+        default: ''
       platforms:
         description: '平台: fliggy,tuniu,qunar,tongcheng,ctrip'
         required: false
-        default: 'fliggy,tuniu,qunar,tongcheng'
+        default: 'fliggy,tuniu,qunar,tongcheng,ctrip'
       threshold:
-        description: '低价提醒阈值（元）'
+        description: '低价提醒阈值（元，0=不提醒）'
         required: false
-        default: '0'
+        default: '2000'
 
 permissions:
   contents: write
   pages: write
   id-token: write
+
+concurrency:
+  group: flight-price-monitor
+  cancel-in-progress: false
 
 jobs:
   monitor:
@@ -57,6 +61,17 @@ jobs:
           python-version: '3.12'
           cache: 'pip'
 
+      - name: Prepare data dir
+        run: mkdir -p data
+
+      - name: Restore price history DB
+        uses: actions/cache@v4
+        with:
+          path: data/prices.db
+          key: prices-db-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            prices-db-
+
       - name: Install dependencies
         run: |
           pip install -r requirements.txt
@@ -65,14 +80,14 @@ jobs:
       - name: Build config from workflow_dispatch or defaults
         run: |
           python scripts/build_config.py \
-            --from-code "${{ github.event.inputs.from_code || 'LZO' }}" \
-            --from-name "${{ github.event.inputs.from_name || '泸州' }}" \
-            --to-code "${{ github.event.inputs.to_code || 'BJS' }}" \
-            --to-name "${{ github.event.inputs.to_name || '北京' }}" \
-            --dates "${{ github.event.inputs.depart_dates || '2026-09-30,2026-10-01,2026-10-02' }}" \
-            --return-dates "${{ github.event.inputs.return_dates || '2026-10-06' }}" \
-            --platforms "${{ github.event.inputs.platforms || 'fliggy,tuniu,qunar,tongcheng' }}" \
-            --threshold "${{ github.event.inputs.threshold || '0' }}" \
+            --from-code "${{ github.event.inputs.from_code || 'HRB' }}" \
+            --from-name "${{ github.event.inputs.from_name || '哈尔滨' }}" \
+            --to-code "${{ github.event.inputs.to_code || 'CAN' }}" \
+            --to-name "${{ github.event.inputs.to_name || '广州' }}" \
+            --dates "${{ github.event.inputs.depart_dates || '2027-01-06,2027-01-07,2027-01-08,2027-01-09,2027-01-10' }}" \
+            --return-dates "${{ github.event.inputs.return_dates }}" \
+            --platforms "${{ github.event.inputs.platforms || 'fliggy,tuniu,qunar,tongcheng,ctrip' }}" \
+            --threshold "${{ github.event.inputs.threshold || '2000' }}" \
             --serverchan-key "${{ secrets.SERVERCHAN_KEY }}" \
             --output config.yaml
 
