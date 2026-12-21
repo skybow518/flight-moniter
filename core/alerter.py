@@ -1,4 +1,4 @@
-"""低价提醒 + 微信推送（带去抖）"""
+"""低价提醒 + 微信推送（带去抖，多日期汇总为一条消息）"""
 import logging
 from typing import List, Optional
 
@@ -7,7 +7,7 @@ from .models import FlightPrice, Route
 
 class Alerter:
     def __init__(self, logger: logging.Logger, notifier=None, storage=None,
-                 push_drop_min: float = 30, push_rise_min: float = 50):
+                 push_drop_min: float = 10, push_rise_min: float = 10):
         """
         notifier:        推送器（None 表示不推送）
         storage:         用于读写 alert_state（去抖）
@@ -73,6 +73,8 @@ class Alerter:
             if cur is None or p.price < cur.price:
                 best_by_date[p.depart_date] = p
 
+        hits: list = []      # 所有低于阈值的日期 (date, bp, last, triggered)
+        pending: list = []   # 本轮需要提醒的日期 (route_key, date, bp, last)
         for date, bp in sorted(best_by_date.items()):
             route_key = f"{route.from_code}-{route.to_code}-{date}"
 
@@ -94,10 +96,17 @@ class Alerter:
                 "推送" if should_push else f"跳过({reason})",
             )
 
-            if should_push and self.notifier:
-                ok = self._push(route, date, bp, last)
-                if ok and self.storage:
-                    self.storage.set_alert_state(route_key, bp.price)
+            hits.append((date, bp, last, should_push))
+            if should_push:
+                pending.append((route_key, date, bp, last))
+
+        # 本轮所有需要提醒的日期汇总成一条消息推送
+        if not pending or not self.notifier:
+            return
+        ok = self._push_batch(route, hits, pending)
+        if ok and self.storage:
+            for route_key, date, bp, last in pending:
+                self.storage.set_alert_state(route_key, bp.price)
 
     def _should_push(self, cur: float, last: Optional[float]):
         if last is None:
@@ -109,42 +118,44 @@ class Alerter:
             return True, f"涨¥{diff:.0f}"
         return False, f"波动¥{diff:+.0f}(<阈值)"
 
-    def _push(self, route: Route, date: str, p: FlightPrice,
-              last: Optional[float]) -> bool:
-        diff_txt = ""
-        emoji = "✈️"
-        if last is not None:
-            diff = p.price - last
-            if diff <= 0:
-                emoji = "📉"
-                diff_txt = f"（较上次降 ¥{-diff:.0f}）"
-            else:
-                emoji = "📈"
-                diff_txt = f"（较上次涨 ¥{diff:.0f}）"
+    def _push_batch(self, route: Route, hits: list, pending: list) -> bool:
+        """把本轮需要提醒的日期汇总成一条消息推送。
 
-        title = (f"{emoji} {route.from_name}→{route.to_name} {date} "
-                 f"¥{p.price:.0f}{diff_txt}")
+        hits:    所有低于阈值的日期 (date, bp, last, triggered)
+        pending: 本轮触发推送的日期 (route_key, date, bp, last)
+        """
+        triggered = {date for _, date, _, _ in pending}
+        hits = sorted(hits, key=lambda x: x[0])
+        cheapest = min(hits, key=lambda x: x[1].price)
+        title = (f"✈️ {route.from_name}→{route.to_name} 低价 "
+                 f"最低¥{cheapest[1].price:.0f}（{len(hits)}天低于阈值）")
 
-        # markdown 详细
-        view_url = self._build_view_url(route, date, p.platform)
         desp = (
             f"## 机票低价提醒\n\n"
             f"- **航线**：{route.from_name}（{route.from_code}） → "
             f"{route.to_name}（{route.to_code}）\n"
-            f"- **日期**：{date}\n"
-            f"- **当前最低价**：**¥{p.price:.0f}**\n"
             f"- **设定阈值**：¥{route.alert_threshold:.0f}\n"
+            f"- **低于阈值**：{len(hits)} 天\n\n"
         )
-        if p.airline or p.flight_no:
-            desp += (f"- **航班**：{p.airline} {p.flight_no}"
-                     f"（{p.depart_time}→{p.arrive_time}）\n")
-        desp += (
-            f"- **来源**：{p.platform}\n"
-            f"- **抓取时间**：{p.fetched_at}\n"
-        )
-        if last is not None:
-            desp += f"- **上次推送价**：¥{last:.0f}\n"
-        desp += f"\n[👉 在 {p.platform} 查看详情]({view_url})\n"
+        for date, p, last, is_trigger in hits:
+            changed = date in triggered
+            star = " ⭐" if date == cheapest[0] else ""
+            line = f"- **{date}**{star}："
+            line += (f"**¥{p.price:.0f}**" if changed else f"¥{p.price:.0f}")
+            if changed and last is not None:
+                diff = p.price - last
+                if diff <= 0:
+                    line += f"（较上次降¥{-diff:.0f}）"
+                else:
+                    line += f"（较上次涨¥{diff:.0f}）"
+            if p.airline or p.flight_no:
+                line += f" · {p.airline} {p.flight_no}"
+            if p.depart_time or p.arrive_time:
+                line += f" {p.depart_time}→{p.arrive_time}"
+            desp += line + "\n"
+
+        view_url = self._build_view_url(route, cheapest[0], cheapest[1].platform)
+        desp += f"\n[👉 查看最便宜日期详情]({view_url})\n"
         return self.notifier.send(title, desp)
 
     def _build_view_url(self, route: Route, date: str, platform: str) -> str:
