@@ -22,9 +22,23 @@
         "tongcheng"
       ],
       "threshold": 0,
-      "query_time": "2026-12-22 10:19:39"
+      "query_time": "2026-12-22 14:19:28"
     },
     "results": [
+      {
+        "platform": "tongcheng",
+        "from": "HRB",
+        "to": "CAN",
+        "date": "2027-01-06",
+        "price": 1150.0,
+        "airline": "东航",
+        "flight_no": "MU6552",
+        "depart_time": "13:55",
+        "arrive_time": "20:50",
+        "fetched_at": "2026-12-22 14:18:01",
+        "is_direct": false,
+        "stop_info": "经停合肥1时15分"
+      },
       {
         "platform": "tongcheng",
         "from": "HRB",
@@ -35,7 +49,7 @@
         "flight_no": "ZH9676",
         "depart_time": "09:00",
         "arrive_time": "15:35",
-        "fetched_at": "2026-12-22 10:18:01",
+        "fetched_at": "2026-12-22 14:18:01",
         "is_direct": false,
         "stop_info": "经停烟台1时"
       },
@@ -49,7 +63,7 @@
         "flight_no": "ZH9674",
         "depart_time": "17:20",
         "arrive_time": "22:15",
-        "fetched_at": "2026-12-22 10:18:01",
+        "fetched_at": "2026-12-22 14:18:01",
         "is_direct": true,
         "stop_info": ""
       },
@@ -63,7 +77,7 @@
         "flight_no": "CZ3914",
         "depart_time": "16:05",
         "arrive_time": "21:00",
-        "fetched_at": "2026-12-22 10:18:01",
+        "fetched_at": "2026-12-22 14:18:01",
         "is_direct": true,
         "stop_info": ""
       },
@@ -77,7 +91,35 @@
         "flight_no": "CZ3616",
         "depart_time": "13:15",
         "arrive_time": "18:15",
-        "fetched_at": "2026-12-22 10:18:01",
+        "fetched_at": "2026-12-22 14:18:01",
+        "is_direct": true,
+        "stop_info": ""
+      },
+      {
+        "platform": "tongcheng",
+        "from": "HRB",
+        "to": "CAN",
+        "date": "2027-01-06",
+        "price": 1650.0,
+        "airline": "南航",
+        "flight_no": "CZ5302",
+        "depart_time": "12:00",
+        "arrive_time": "17:00",
+        "fetched_at": "2026-12-22 14:18:01",
+        "is_direct": true,
+        "stop_info": ""
+      },
+      {
+        "platform": "tongcheng",
+        "from": "HRB",
+        "to": "CAN",
+        "date": "2027-01-06",
+        "price": 1700.0,
+        "airline": "深航",
+        "flight_no": "ZH9678",
+        "depart_time": "13:25",
+        "arrive_time": "17:55",
+        "fetched_at": "2026-12-22 14:18:01",
         "is_direct": true,
         "stop_info": ""
       },
@@ -91,37 +133,9 @@
         "flight_no": "CZ8647",
         "depart_time": "09:30",
         "arrive_time": "16:15",
-        "fetched_at": "2026-12-22 10:18:01",
+        "fetched_at": "2026-12-22 14:18:01",
         "is_direct": false,
         "stop_info": "经停日照1时"
-      },
-      {
-        "platform": "tongcheng",
-        "from": "HRB",
-        "to": "CAN",
-        "date": "2027-01-06",
-        "price": 1750.0,
-        "airline": "东航",
-        "flight_no": "MU6552",
-        "depart_time": "13:55",
-        "arrive_time": "20:50",
-        "fetched_at": "2026-12-22 10:18:01",
-        "is_direct": false,
-        "stop_info": "经停合肥1时15分"
-      },
-      {
-        "platform": "tongcheng",
-        "from": "HRB",
-        "to": "CAN",
-        "date": "2027-01-06",
-        "price": 1960.0,
-        "airline": "南航",
-        "flight_no": "CZ5302",
-        "depart_time": "12:00",
-        "arrive_time": "17:00",
-        "fetched_at": "2026-12-22 10:18:01",
-        "is_direct": true,
-        "stop_info": ""
       },
       {
         "platform": "tongcheng",
@@ -133,7 +147,7 @@
         "flight_no": "3U1268",
         "depart_time": "19:30",
         "arrive_time": "00:30",
-        "fetched_at": "2026-12-22 10:18:01",
+        "fetched_at": "2026-12-22 14:18:01",
         "is_direct": true,
         "stop_info": ""
       },
@@ -147,21 +161,7 @@
         "flight_no": "3U2006",
         "depart_time": "08:00",
         "arrive_time": "12:55",
-        "fetched_at": "2026-12-22 10:18:01",
-        "is_direct": true,
-        "stop_info": ""
-      },
-      {
-        "platform": "tongcheng",
-        "from": "HRB",
-        "to": "CAN",
-        "date": "2027-01-06",
-        "price": 4150.0,
-        "airline": "深航",
-        "flight_no": "ZH9678",
-        "depart_time": "13:25",
-        "arrive_time": "17:55",
-        "fetched_at": "2026-12-22 10:18:01",
+        "fetched_at": "2026-12-22 14:18:01",
         "is_direct": true,
         "stop_info": ""
       },
@@ -175,7 +175,7 @@
         "flight_no": "ZH9674",
         "depart_time": "17:15",
         "arrive_time": "22:15",
-        "fetched_at": "2026-12-22 10:18:28",
+        "fetched_at": "2026-12-22 14:18:27",
         "is_direct": true,
         "stop_info": ""
       },
@@ -189,7 +189,7 @@
         "flight_no": "ZH9676",
         "depart_time": "09:00",
         "arrive_time": "15:35",
-        "fetched_at": "2026-12-22 10:18:28",
+        "fetched_at": "2026-12-22 14:18:27",
         "is_direct": false,
         "stop_info": "经停烟台1时"
       },
@@ -198,12 +198,12 @@
         "from": "HRB",
         "to": "CAN",
         "date": "2027-01-07",
-        "price": 1350.0,
+        "price": 1400.0,
         "airline": "南航",
         "flight_no": "CZ8326",
         "depart_time": "08:00",
         "arrive_time": "12:55",
-        "fetched_at": "2026-12-22 10:18:28",
+        "fetched_at": "2026-12-22 14:18:27",
         "is_direct": true,
         "stop_info": ""
       },
@@ -217,7 +217,7 @@
         "flight_no": "CZ3616",
         "depart_time": "13:15",
         "arrive_time": "18:15",
-        "fetched_at": "2026-12-22 10:18:28",
+        "fetched_at": "2026-12-22 14:18:27",
         "is_direct": true,
         "stop_info": ""
       },
@@ -231,7 +231,7 @@
         "flight_no": "CZ8719",
         "depart_time": "14:25",
         "arrive_time": "19:30",
-        "fetched_at": "2026-12-22 10:18:28",
+        "fetched_at": "2026-12-22 14:18:27",
         "is_direct": true,
         "stop_info": ""
       },
@@ -245,7 +245,21 @@
         "flight_no": "CZ5302",
         "depart_time": "11:55",
         "arrive_time": "17:05",
-        "fetched_at": "2026-12-22 10:18:28",
+        "fetched_at": "2026-12-22 14:18:27",
+        "is_direct": true,
+        "stop_info": ""
+      },
+      {
+        "platform": "tongcheng",
+        "from": "HRB",
+        "to": "CAN",
+        "date": "2027-01-07",
+        "price": 1700.0,
+        "airline": "国航",
+        "flight_no": "CA3810",
+        "depart_time": "13:25",
+        "arrive_time": "17:55",
+        "fetched_at": "2026-12-22 14:18:27",
         "is_direct": true,
         "stop_info": ""
       },
@@ -259,7 +273,7 @@
         "flight_no": "MU6552",
         "depart_time": "13:55",
         "arrive_time": "20:50",
-        "fetched_at": "2026-12-22 10:18:28",
+        "fetched_at": "2026-12-22 14:18:27",
         "is_direct": false,
         "stop_info": "经停合肥1时15分"
       },
@@ -273,7 +287,7 @@
         "flight_no": "CZ3624",
         "depart_time": "19:30",
         "arrive_time": "00:30",
-        "fetched_at": "2026-12-22 10:18:28",
+        "fetched_at": "2026-12-22 14:18:27",
         "is_direct": true,
         "stop_info": ""
       },
@@ -287,21 +301,7 @@
         "flight_no": "3U1416",
         "depart_time": "16:05",
         "arrive_time": "21:00",
-        "fetched_at": "2026-12-22 10:18:28",
-        "is_direct": true,
-        "stop_info": ""
-      },
-      {
-        "platform": "tongcheng",
-        "from": "HRB",
-        "to": "CAN",
-        "date": "2027-01-07",
-        "price": 4150.0,
-        "airline": "深航",
-        "flight_no": "ZH9678",
-        "depart_time": "13:25",
-        "arrive_time": "17:55",
-        "fetched_at": "2026-12-22 10:18:28",
+        "fetched_at": "2026-12-22 14:18:27",
         "is_direct": true,
         "stop_info": ""
       },
@@ -315,7 +315,7 @@
         "flight_no": "ZH9676",
         "depart_time": "09:00",
         "arrive_time": "15:35",
-        "fetched_at": "2026-12-22 10:18:56",
+        "fetched_at": "2026-12-22 14:18:45",
         "is_direct": false,
         "stop_info": "经停烟台1时"
       },
@@ -329,9 +329,23 @@
         "flight_no": "MU6552",
         "depart_time": "13:55",
         "arrive_time": "20:50",
-        "fetched_at": "2026-12-22 10:18:56",
+        "fetched_at": "2026-12-22 14:18:45",
         "is_direct": false,
         "stop_info": "经停合肥1时15分"
+      },
+      {
+        "platform": "tongcheng",
+        "from": "HRB",
+        "to": "CAN",
+        "date": "2027-01-08",
+        "price": 1700.0,
+        "airline": "国航",
+        "flight_no": "CA3810",
+        "depart_time": "13:25",
+        "arrive_time": "17:55",
+        "fetched_at": "2026-12-22 14:18:45",
+        "is_direct": true,
+        "stop_info": ""
       },
       {
         "platform": "tongcheng",
@@ -343,7 +357,7 @@
         "flight_no": "CA3894",
         "depart_time": "17:20",
         "arrive_time": "22:15",
-        "fetched_at": "2026-12-22 10:18:56",
+        "fetched_at": "2026-12-22 14:18:45",
         "is_direct": true,
         "stop_info": ""
       },
@@ -357,7 +371,7 @@
         "flight_no": "CZ8647",
         "depart_time": "09:30",
         "arrive_time": "16:15",
-        "fetched_at": "2026-12-22 10:18:56",
+        "fetched_at": "2026-12-22 14:18:45",
         "is_direct": false,
         "stop_info": "经停日照1时"
       },
@@ -371,7 +385,7 @@
         "flight_no": "3U1268",
         "depart_time": "19:30",
         "arrive_time": "00:30",
-        "fetched_at": "2026-12-22 10:18:56",
+        "fetched_at": "2026-12-22 14:18:45",
         "is_direct": true,
         "stop_info": ""
       },
@@ -385,7 +399,7 @@
         "flight_no": "3U1266",
         "depart_time": "13:15",
         "arrive_time": "18:15",
-        "fetched_at": "2026-12-22 10:18:56",
+        "fetched_at": "2026-12-22 14:18:45",
         "is_direct": true,
         "stop_info": ""
       },
@@ -399,7 +413,7 @@
         "flight_no": "3U1416",
         "depart_time": "16:05",
         "arrive_time": "21:00",
-        "fetched_at": "2026-12-22 10:18:56",
+        "fetched_at": "2026-12-22 14:18:45",
         "is_direct": true,
         "stop_info": ""
       },
@@ -413,7 +427,7 @@
         "flight_no": "3U1450",
         "depart_time": "12:00",
         "arrive_time": "16:55",
-        "fetched_at": "2026-12-22 10:18:56",
+        "fetched_at": "2026-12-22 14:18:45",
         "is_direct": true,
         "stop_info": ""
       },
@@ -427,21 +441,7 @@
         "flight_no": "3U2006",
         "depart_time": "08:00",
         "arrive_time": "12:55",
-        "fetched_at": "2026-12-22 10:18:56",
-        "is_direct": true,
-        "stop_info": ""
-      },
-      {
-        "platform": "tongcheng",
-        "from": "HRB",
-        "to": "CAN",
-        "date": "2027-01-08",
-        "price": 4150.0,
-        "airline": "国航",
-        "flight_no": "CA3810",
-        "depart_time": "13:25",
-        "arrive_time": "17:55",
-        "fetched_at": "2026-12-22 10:18:56",
+        "fetched_at": "2026-12-22 14:18:45",
         "is_direct": true,
         "stop_info": ""
       },
@@ -455,7 +455,7 @@
         "flight_no": "ZH9676",
         "depart_time": "09:00",
         "arrive_time": "15:35",
-        "fetched_at": "2026-12-22 10:19:20",
+        "fetched_at": "2026-12-22 14:19:05",
         "is_direct": false,
         "stop_info": "经停烟台1时"
       },
@@ -469,7 +469,7 @@
         "flight_no": "MU6552",
         "depart_time": "13:55",
         "arrive_time": "20:50",
-        "fetched_at": "2026-12-22 10:19:20",
+        "fetched_at": "2026-12-22 14:19:05",
         "is_direct": false,
         "stop_info": "经停合肥1时15分"
       },
@@ -483,7 +483,21 @@
         "flight_no": "CA3894",
         "depart_time": "17:15",
         "arrive_time": "22:15",
-        "fetched_at": "2026-12-22 10:19:20",
+        "fetched_at": "2026-12-22 14:19:05",
+        "is_direct": true,
+        "stop_info": ""
+      },
+      {
+        "platform": "tongcheng",
+        "from": "HRB",
+        "to": "CAN",
+        "date": "2027-01-09",
+        "price": 1700.0,
+        "airline": "深航",
+        "flight_no": "ZH9678",
+        "depart_time": "13:25",
+        "arrive_time": "17:55",
+        "fetched_at": "2026-12-22 14:19:05",
         "is_direct": true,
         "stop_info": ""
       },
@@ -497,7 +511,7 @@
         "flight_no": "CZ5302",
         "depart_time": "11:55",
         "arrive_time": "17:15",
-        "fetched_at": "2026-12-22 10:19:20",
+        "fetched_at": "2026-12-22 14:19:05",
         "is_direct": true,
         "stop_info": ""
       },
@@ -511,7 +525,7 @@
         "flight_no": "CZ3616",
         "depart_time": "13:15",
         "arrive_time": "18:15",
-        "fetched_at": "2026-12-22 10:19:20",
+        "fetched_at": "2026-12-22 14:19:05",
         "is_direct": true,
         "stop_info": ""
       },
@@ -525,7 +539,7 @@
         "flight_no": "CZ8326",
         "depart_time": "08:00",
         "arrive_time": "12:55",
-        "fetched_at": "2026-12-22 10:19:20",
+        "fetched_at": "2026-12-22 14:19:05",
         "is_direct": true,
         "stop_info": ""
       },
@@ -539,7 +553,7 @@
         "flight_no": "3U1268",
         "depart_time": "19:30",
         "arrive_time": "00:30",
-        "fetched_at": "2026-12-22 10:19:20",
+        "fetched_at": "2026-12-22 14:19:05",
         "is_direct": true,
         "stop_info": ""
       },
@@ -553,7 +567,7 @@
         "flight_no": "3U1416",
         "depart_time": "16:05",
         "arrive_time": "21:00",
-        "fetched_at": "2026-12-22 10:19:20",
+        "fetched_at": "2026-12-22 14:19:05",
         "is_direct": true,
         "stop_info": ""
       },
@@ -567,21 +581,7 @@
         "flight_no": "CZ8719",
         "depart_time": "14:25",
         "arrive_time": "19:30",
-        "fetched_at": "2026-12-22 10:19:20",
-        "is_direct": true,
-        "stop_info": ""
-      },
-      {
-        "platform": "tongcheng",
-        "from": "HRB",
-        "to": "CAN",
-        "date": "2027-01-09",
-        "price": 4150.0,
-        "airline": "深航",
-        "flight_no": "ZH9678",
-        "depart_time": "13:25",
-        "arrive_time": "17:55",
-        "fetched_at": "2026-12-22 10:19:20",
+        "fetched_at": "2026-12-22 14:19:05",
         "is_direct": true,
         "stop_info": ""
       },
@@ -595,9 +595,23 @@
         "flight_no": "ZH9676",
         "depart_time": "09:00",
         "arrive_time": "15:35",
-        "fetched_at": "2026-12-22 10:19:39",
+        "fetched_at": "2026-12-22 14:19:28",
         "is_direct": false,
         "stop_info": "经停烟台1时"
+      },
+      {
+        "platform": "tongcheng",
+        "from": "HRB",
+        "to": "CAN",
+        "date": "2027-01-10",
+        "price": 1700.0,
+        "airline": "国航",
+        "flight_no": "CA3810",
+        "depart_time": "13:25",
+        "arrive_time": "17:55",
+        "fetched_at": "2026-12-22 14:19:28",
+        "is_direct": true,
+        "stop_info": ""
       },
       {
         "platform": "tongcheng",
@@ -609,7 +623,7 @@
         "flight_no": "MU6552",
         "depart_time": "13:55",
         "arrive_time": "20:50",
-        "fetched_at": "2026-12-22 10:19:39",
+        "fetched_at": "2026-12-22 14:19:28",
         "is_direct": false,
         "stop_info": "经停合肥1时15分"
       },
@@ -623,7 +637,7 @@
         "flight_no": "CZ8647",
         "depart_time": "09:30",
         "arrive_time": "16:10",
-        "fetched_at": "2026-12-22 10:19:39",
+        "fetched_at": "2026-12-22 14:19:28",
         "is_direct": false,
         "stop_info": "经停日照1时"
       },
@@ -637,7 +651,7 @@
         "flight_no": "CZ3624",
         "depart_time": "19:30",
         "arrive_time": "00:30",
-        "fetched_at": "2026-12-22 10:19:39",
+        "fetched_at": "2026-12-22 14:19:28",
         "is_direct": true,
         "stop_info": ""
       },
@@ -651,7 +665,7 @@
         "flight_no": "CZ8326",
         "depart_time": "08:00",
         "arrive_time": "12:55",
-        "fetched_at": "2026-12-22 10:19:39",
+        "fetched_at": "2026-12-22 14:19:28",
         "is_direct": true,
         "stop_info": ""
       },
@@ -665,7 +679,7 @@
         "flight_no": "CA3894",
         "depart_time": "17:20",
         "arrive_time": "22:15",
-        "fetched_at": "2026-12-22 10:19:39",
+        "fetched_at": "2026-12-22 14:19:28",
         "is_direct": true,
         "stop_info": ""
       },
@@ -679,7 +693,7 @@
         "flight_no": "CZ5302",
         "depart_time": "11:55",
         "arrive_time": "16:50",
-        "fetched_at": "2026-12-22 10:19:39",
+        "fetched_at": "2026-12-22 14:19:28",
         "is_direct": true,
         "stop_info": ""
       },
@@ -693,7 +707,7 @@
         "flight_no": "3U1266",
         "depart_time": "13:15",
         "arrive_time": "18:15",
-        "fetched_at": "2026-12-22 10:19:39",
+        "fetched_at": "2026-12-22 14:19:28",
         "is_direct": true,
         "stop_info": ""
       },
@@ -707,21 +721,7 @@
         "flight_no": "3U1416",
         "depart_time": "16:05",
         "arrive_time": "20:55",
-        "fetched_at": "2026-12-22 10:19:39",
-        "is_direct": true,
-        "stop_info": ""
-      },
-      {
-        "platform": "tongcheng",
-        "from": "HRB",
-        "to": "CAN",
-        "date": "2027-01-10",
-        "price": 4150.0,
-        "airline": "深航",
-        "flight_no": "ZH9678",
-        "depart_time": "13:25",
-        "arrive_time": "17:55",
-        "fetched_at": "2026-12-22 10:19:39",
+        "fetched_at": "2026-12-22 14:19:28",
         "is_direct": true,
         "stop_info": ""
       }
@@ -766,9 +766,9 @@
         },
         "min_price": 1700.0,
         "best_platform": "tongcheng",
-        "best_flight": "国航 CA3894 · 直达",
-        "best_depart_time": "17:20",
-        "best_arrive_time": "22:15",
+        "best_flight": "国航 CA3810 · 直达",
+        "best_depart_time": "13:25",
+        "best_arrive_time": "17:55",
         "is_direct": true,
         "stop_info": ""
       },
@@ -792,13 +792,13 @@
         "to": "CAN",
         "date": "2027-01-10",
         "per_platform": {
-          "tongcheng": 2160.0
+          "tongcheng": 1700.0
         },
-        "min_price": 2160.0,
+        "min_price": 1700.0,
         "best_platform": "tongcheng",
-        "best_flight": "南航 CZ3624 · 直达",
-        "best_depart_time": "19:30",
-        "best_arrive_time": "00:30",
+        "best_flight": "国航 CA3810 · 直达",
+        "best_depart_time": "13:25",
+        "best_arrive_time": "17:55",
         "is_direct": true,
         "stop_info": ""
       }
@@ -821,6 +821,10 @@
           {
             "t": "2026-12-22 10:18:01",
             "v": 1500.0
+          },
+          {
+            "t": "2026-12-22 14:18:01",
+            "v": 1500.0
           }
         ]
       },
@@ -840,6 +844,10 @@
           },
           {
             "t": "2026-12-22 10:18:28",
+            "v": 1300.0
+          },
+          {
+            "t": "2026-12-22 14:18:27",
             "v": 1300.0
           }
         ]
@@ -861,6 +869,10 @@
           {
             "t": "2026-12-22 10:18:56",
             "v": 1700.0
+          },
+          {
+            "t": "2026-12-22 14:18:45",
+            "v": 1700.0
           }
         ]
       },
@@ -880,6 +892,10 @@
           },
           {
             "t": "2026-12-22 10:19:20",
+            "v": 1700.0
+          },
+          {
+            "t": "2026-12-22 14:19:05",
             "v": 1700.0
           }
         ]
@@ -901,10 +917,14 @@
           {
             "t": "2026-12-22 10:19:39",
             "v": 2160.0
+          },
+          {
+            "t": "2026-12-22 14:19:28",
+            "v": 1700.0
           }
         ]
       }
     },
-    "generated_at": "2026-12-22T10:19:49.938812Z"
+    "generated_at": "2026-12-22T14:19:37.280751Z"
   }
 }
