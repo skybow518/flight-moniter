@@ -1,9 +1,9 @@
 name: Flight Price Monitor
 
 on:
-  schedule:
+  #schedule:
     # 每天 01:00 / 05:00 / 10:00 / 14:00 UTC（北京时间 09/13/18/22 点）
-    - cron: '17 1,5,10,14 * * *'
+    #- cron: '17 1,5,10,14 * * *'
   workflow_dispatch:
     inputs:
       from_code:
